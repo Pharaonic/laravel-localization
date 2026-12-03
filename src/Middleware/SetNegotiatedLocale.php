@@ -7,9 +7,9 @@ namespace Pharaonic\Laravel\Localization\Middleware;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
+use Pharaonic\Laravel\Localization\Contexts\LocaleContext;
 use Pharaonic\Laravel\Localization\Resolvers\ResolverPipeline;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
-use Pharaonic\Laravel\Localization\Support\LocaleContext;
 use Pharaonic\Laravel\Localization\Support\LocaleMatcher;
 use Symfony\Component\HttpFoundation\Response;
 
