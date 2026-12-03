@@ -19,6 +19,7 @@ use Pharaonic\Laravel\Localization\Middleware\SetNegotiatedLocale;
 use Pharaonic\Laravel\Localization\Middleware\SetPathLocale;
 use Pharaonic\Laravel\Localization\Routing\LocalizedRouteRegistrar;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
+use Pharaonic\Laravel\Localization\Support\MessageTranslator;
 
 final class LocalizationServiceProvider extends ServiceProvider
 {
@@ -44,10 +45,17 @@ final class LocalizationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', MessageTranslator::NAMESPACE);
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/localization.php' => $this->app->configPath('pharaonic/localization.php'),
             ], ['pharaonic', 'laravel-localization', 'pharaonic-config', 'localization-config']);
+
+            // lang_path() needs Laravel 9; Laravel 7 keeps translations in resources/lang.
+            $this->publishes([
+                __DIR__.'/../resources/lang' => $this->app->resourcePath('lang/vendor/localization'),
+            ], ['pharaonic', 'laravel-localization', 'pharaonic-translations', 'localization-translations']);
 
             $this->commands([DoctorCommand::class]);
         }
