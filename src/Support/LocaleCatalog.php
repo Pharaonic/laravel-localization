@@ -69,10 +69,7 @@ final class LocaleCatalog
 
         if (is_array($legacy)) {
             if (array_intersect(self::LEGACY_KEYS, array_keys($legacy)) !== []) {
-                throw new InvalidLocalizationConfigurationException(
-                    'config/Pharaonic/localization.php is the 1.x configuration, which this version no longer reads. '
-                    .'Delete it, publish the new file with `php artisan vendor:publish --tag=localization-config`, and follow UPGRADING.md.'
-                );
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.legacy'));
             }
 
             // A case-insensitive filesystem loads config/pharaonic as "Pharaonic".
@@ -82,7 +79,7 @@ final class LocaleCatalog
         $default ??= $config->get('app.locale');
 
         if (! is_string($default) || ! LocaleMatcher::isValid($default)) {
-            throw new InvalidLocalizationConfigurationException('app.locale must be a valid locale code, e.g. "en".');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.app_locale_invalid'));
         }
 
         $supported = self::parseSupported($settings['supported'] ?? null, $default);
@@ -170,9 +167,10 @@ final class LocaleCatalog
     public function profile(string $name): array
     {
         if (! isset($this->profiles[$name])) {
-            throw new InvalidLocalizationConfigurationException(sprintf(
-                'Unknown resolver profile [%s]; configured profiles: %s.', $name, implode(', ', array_keys($this->profiles)) ?: 'none'
-            ));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('profile_unknown', [
+                'profile' => $name,
+                'profiles' => implode(', ', array_keys($this->profiles)) ?: MessageTranslator::get('none'),
+            ]));
         }
 
         return $this->profiles[$name];
@@ -308,33 +306,35 @@ final class LocaleCatalog
         }
 
         if (! is_array($value) || $value === [] || ! self::isList($value)) {
-            throw new InvalidLocalizationConfigurationException('localization.supported must be a non-empty list of locale codes, or null.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.supported_invalid'));
         }
 
         $tags = [];
 
         foreach ($value as $code) {
             if (! is_string($code) || ! LocaleMatcher::isValid($code)) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'localization.supported contains [%s], which is not a valid locale code.', is_scalar($code) ? (string) $code : get_debug_type($code)
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.supported_code_invalid', [
+                    'code' => is_scalar($code) ? (string) $code : get_debug_type($code),
+                ]));
             }
 
             $tag = strtolower(LocaleMatcher::normalize($code));
 
             if (isset($tags[$tag])) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'localization.supported lists [%s] and [%s], which are the same locale.', $tags[$tag], $code
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.supported_duplicate', [
+                    'first' => $tags[$tag],
+                    'second' => $code,
+                ]));
             }
 
             $tags[$tag] = $code;
         }
 
         if (! in_array($default, $value, true)) {
-            throw new InvalidLocalizationConfigurationException(sprintf(
-                'app.locale [%s] is not in localization.supported [%s]. Add it exactly as written in app.locale.', $default, implode(', ', $value)
-            ));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.default_unsupported', [
+                'locale' => $default,
+                'supported' => implode(', ', $value),
+            ]));
         }
 
         /** @var list<string> $value */
@@ -348,7 +348,7 @@ final class LocaleCatalog
     private static function parsePrefixes(mixed $value, array $supported): array
     {
         if (! is_array($value)) {
-            throw new InvalidLocalizationConfigurationException('localization.path.prefixes must be an array of locale => prefix.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.prefixes_invalid'));
         }
 
         $prefixes = [];
@@ -359,15 +359,15 @@ final class LocaleCatalog
 
         foreach ($value as $code => $prefix) {
             if (! is_string($code) || ! in_array($code, $supported, true)) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'localization.path.prefixes has a prefix for [%s], which is not a supported locale.', $code
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.prefix_unsupported', [
+                    'locale' => (string) $code,
+                ]));
             }
 
             if (! is_string($prefix) || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $prefix) !== 1) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'localization.path.prefixes.%s must be lowercase letters, digits and single hyphens, e.g. "pt-br".', $code
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.prefix_malformed', [
+                    'locale' => $code,
+                ]));
             }
 
             $prefixes[$code] = $prefix;
@@ -377,9 +377,11 @@ final class LocaleCatalog
 
         foreach ($prefixes as $code => $prefix) {
             if (isset($owners[$prefix])) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'Locales [%s] and [%s] share the URL prefix [%s].', $owners[$prefix], $code, $prefix
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.prefix_shared', [
+                    'first' => $owners[$prefix],
+                    'second' => $code,
+                    'prefix' => $prefix,
+                ]));
             }
 
             $owners[$prefix] = $code;
@@ -394,14 +396,14 @@ final class LocaleCatalog
     private static function parseProfiles(mixed $value): array
     {
         if (! is_array($value)) {
-            throw new InvalidLocalizationConfigurationException('localization.resolvers must be an array of profile => resolver list.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.resolvers_invalid'));
         }
 
         $profiles = [];
 
         foreach ($value as $name => $resolvers) {
             if (! is_string($name) || $name === '' || ! is_array($resolvers) || ! self::isList($resolvers)) {
-                throw new InvalidLocalizationConfigurationException('Each localization.resolvers entry must be a named list of resolvers.');
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.resolvers_entry_invalid'));
             }
 
             $list = [];
@@ -409,17 +411,16 @@ final class LocaleCatalog
             foreach ($resolvers as $resolver) {
                 if (! is_string($resolver)
                     || (! in_array($resolver, self::BUILT_IN_RESOLVERS, true) && ! is_subclass_of($resolver, LocaleResolver::class))) {
-                    throw new InvalidLocalizationConfigurationException(sprintf(
-                        'localization.resolvers.%s has [%s]; use %s or a class implementing %s.',
-                        $name,
-                        is_string($resolver) ? $resolver : get_debug_type($resolver),
-                        implode(', ', self::BUILT_IN_RESOLVERS),
-                        LocaleResolver::class,
-                    ));
+                    throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.resolver_unknown', [
+                        'profile' => $name,
+                        'resolver' => is_string($resolver) ? $resolver : get_debug_type($resolver),
+                        'built_in' => implode(', ', self::BUILT_IN_RESOLVERS),
+                        'contract' => LocaleResolver::class,
+                    ]));
                 }
 
                 if (in_array($resolver, $list, true)) {
-                    throw new InvalidLocalizationConfigurationException(sprintf('localization.resolvers.%s lists a resolver twice.', $name));
+                    throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.resolver_duplicate', ['profile' => $name]));
                 }
 
                 $list[] = $resolver;
@@ -437,7 +438,7 @@ final class LocaleCatalog
     private static function parseLocales(mixed $value): array
     {
         if (! is_array($value)) {
-            throw new InvalidLocalizationConfigurationException('localization.locales must be an array of locale => metadata.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.locales_invalid'));
         }
 
         $locales = [];
@@ -446,15 +447,16 @@ final class LocaleCatalog
 
         foreach ($value as $code => $metadata) {
             if (! is_string($code) || ! LocaleMatcher::isValid($code) || ! is_array($metadata)) {
-                throw new InvalidLocalizationConfigurationException('localization.locales must map locale codes to metadata arrays.');
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.locales_entry_invalid'));
             }
 
             $tag = strtolower(LocaleMatcher::normalize($code));
 
             if (isset($tags[$tag])) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'localization.locales lists [%s] and [%s], which are the same locale.', $tags[$tag], $code
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.locales_duplicate', [
+                    'first' => $tags[$tag],
+                    'second' => $code,
+                ]));
             }
 
             $tags[$tag] = $code;
@@ -463,9 +465,9 @@ final class LocaleCatalog
 
             foreach ($metadata as $key => $item) {
                 if (! is_string($key) || $key === '') {
-                    throw new InvalidLocalizationConfigurationException(sprintf(
-                        'localization.locales.%s must use non-empty string keys.', $code
-                    ));
+                    throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.locales_keys_invalid', [
+                        'locale' => $code,
+                    ]));
                 }
 
                 if (! in_array($key, ['name', 'native', 'direction'], true)) {
@@ -475,9 +477,9 @@ final class LocaleCatalog
                 }
 
                 if (! is_string($item) || $item === '' || ($key === 'direction' && ! in_array($item, ['ltr', 'rtl'], true))) {
-                    throw new InvalidLocalizationConfigurationException(sprintf(
-                        'localization.locales.%s.%s must be %s.', $code, $key, $key === 'direction' ? 'ltr or rtl' : 'a non-empty string'
-                    ));
+                    throw new InvalidLocalizationConfigurationException($key === 'direction'
+                        ? MessageTranslator::get('config.locales_direction_invalid', ['locale' => $code])
+                        : MessageTranslator::get('config.locales_value_invalid', ['locale' => $code, 'key' => $key]));
                 }
 
                 $entry[$key] = $item;
@@ -499,7 +501,7 @@ final class LocaleCatalog
         $section = $settings[$key] ?? [];
 
         if (! is_array($section)) {
-            throw new InvalidLocalizationConfigurationException(sprintf('localization.%s must be an array.', $key));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.section_invalid', ['option' => $key]));
         }
 
         return $section;
@@ -513,7 +515,7 @@ final class LocaleCatalog
         $value = $section[$key] ?? $default;
 
         if (! is_bool($value)) {
-            throw new InvalidLocalizationConfigurationException(sprintf('localization.%s must be true or false.', $path));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.boolean_invalid', ['option' => $path]));
         }
 
         return $value;
@@ -522,7 +524,7 @@ final class LocaleCatalog
     private static function nullableBoolean(mixed $value, string $path): ?bool
     {
         if ($value !== null && ! is_bool($value)) {
-            throw new InvalidLocalizationConfigurationException(sprintf('localization.%s must be true, false or null.', $path));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.nullable_boolean_invalid', ['option' => $path]));
         }
 
         return $value;
@@ -536,7 +538,7 @@ final class LocaleCatalog
         $value = $section[$key] ?? $default;
 
         if (! is_string($value) || $value === '') {
-            throw new InvalidLocalizationConfigurationException(sprintf('localization.%s must be a non-empty string.', $path));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.string_invalid', ['option' => $path]));
         }
 
         return $value;
@@ -545,7 +547,7 @@ final class LocaleCatalog
     private static function minutes(mixed $value): int
     {
         if (! is_int($value) || $value < 1) {
-            throw new InvalidLocalizationConfigurationException('localization.cookie.minutes must be a positive integer.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.cookie_minutes_invalid'));
         }
 
         return $value;
@@ -554,7 +556,7 @@ final class LocaleCatalog
     private static function sameSite(mixed $value): ?string
     {
         if ($value !== null && ! in_array($value, ['lax', 'strict', 'none'], true)) {
-            throw new InvalidLocalizationConfigurationException('localization.cookie.same_site must be lax, strict, none or null.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.cookie_same_site_invalid'));
         }
 
         return $value;
@@ -563,7 +565,7 @@ final class LocaleCatalog
     private static function parseHeaderName(mixed $value): string
     {
         if (! is_string($value) || preg_match('/^[A-Za-z0-9!#$%&\'*+.^_`|~-]+$/', $value) !== 1) {
-            throw new InvalidLocalizationConfigurationException('localization.header.name must be a valid HTTP header name.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('config.header_name_invalid'));
         }
 
         return $value;
