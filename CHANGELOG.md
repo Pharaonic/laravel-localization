@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## 7.1.0 - Unreleased
+
+### Added
+
+- English and Arabic translations of every package message: exception messages and `localization:doctor` output now follow the application locale, under the `localization` translation namespace. Publish them with the `localization-translations` (or `pharaonic-translations`) tag to `resources/lang/vendor/localization`.
+
+### Fixed
+
+- `Route::localized()` inside a controller namespace group, the default `RouteServiceProvider` of Laravel 7 applications, no longer breaks route loading: the canonical redirect's controller was prefixed with the group namespace, so every route failed with "Invalid route action".
+
+### Compatibility
+
+- `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` (`^5.0`, as Laravel 7 requires them) are declared, because the package uses them directly. No new package is installed.
+
 ## 7.0.0 - 2026-11-19
 
 ### Compatibility
