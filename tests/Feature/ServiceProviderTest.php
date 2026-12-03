@@ -37,13 +37,13 @@ final class ServiceProviderTest extends TestCase
         $actual = [];
 
         foreach ($paths as $from => $to) {
-            $actual[(string) realpath($from)] = $to;
+            $actual[(string) realpath($from)] = str_replace('\\', '/', $to);
         }
 
         $wanted = [];
 
         foreach ($expected as $from => $to) {
-            $wanted[(string) realpath(__DIR__.'/../../'.$from)] = $this->app->basePath($to);
+            $wanted[(string) realpath(__DIR__.'/../../'.$from)] = str_replace('\\', '/', $this->app->basePath($to));
         }
 
         ksort($actual);
