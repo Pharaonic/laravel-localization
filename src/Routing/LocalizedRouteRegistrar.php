@@ -208,8 +208,10 @@ final class LocalizedRouteRegistrar
                 $rest = $outer === '' ? $uri : ($uri === $outer ? '' : substr($uri, strlen($outer) + 1));
                 $data = $target->action['localization'];
 
+                // The leading backslash keeps a surrounding controller namespace
+                // group (Laravel 6 and 7 skeletons) from being prepended.
                 $redirect = $this->router->get($rest === '' ? '/' : $rest, [
-                    'uses' => CanonicalRedirectController::class,
+                    'uses' => '\\'.CanonicalRedirectController::class,
                     'controller' => CanonicalRedirectController::class,
                     'as' => self::REDIRECT_PREFIX.(is_array($data) && is_string($data['name'] ?? null) ? $data['name'] : ''),
                     'localization' => $data,
