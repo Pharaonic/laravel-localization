@@ -33,7 +33,10 @@
     "illuminate/contracts": "^10.0",
     "illuminate/http": "^10.0",
     "illuminate/routing": "^10.0",
-    "illuminate/support": "^10.0"
+    "illuminate/support": "^10.0",
+    "symfony/http-foundation": "^6.2",
+    "symfony/http-kernel": "^6.2",
+    "symfony/routing": "^6.2"
   },
   "require-dev": {
     "laravel/pint": "^1.20",
