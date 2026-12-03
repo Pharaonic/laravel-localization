@@ -15,6 +15,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
+use Pharaonic\Laravel\Localization\Contexts\LocaleContext;
 use Pharaonic\Laravel\Localization\Contracts\HasLocalizedRouteKey;
 use Pharaonic\Laravel\Localization\Exceptions\LocalizedRouteNotFoundException;
 use Pharaonic\Laravel\Localization\Exceptions\MissingLocalizedRouteKeyException;
@@ -23,7 +24,6 @@ use Pharaonic\Laravel\Localization\Middleware\SetPathLocale;
 use Pharaonic\Laravel\Localization\Resolvers\ResolverPipeline;
 use Pharaonic\Laravel\Localization\Routing\LocalizedRouteRegistrar;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
-use Pharaonic\Laravel\Localization\Support\LocaleContext;
 use Pharaonic\Laravel\Localization\Support\LocaleMatcher;
 use RuntimeException;
 
