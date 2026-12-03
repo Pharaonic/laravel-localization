@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Pharaonic\Laravel\Localization\Contracts\LocaleResolver;
 use Pharaonic\Laravel\Localization\Exceptions\InvalidLocalizationConfigurationException;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
+use Pharaonic\Laravel\Localization\Support\MessageTranslator;
 
 /**
  * Runs a resolver profile in order and returns the first supported locale.
@@ -56,9 +57,10 @@ final class ResolverPipeline
         };
 
         if (! $resolver instanceof LocaleResolver) {
-            throw new InvalidLocalizationConfigurationException(sprintf(
-                'Resolver [%s] must implement %s.', $id, LocaleResolver::class
-            ));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('resolver_invalid', [
+                'resolver' => $id,
+                'contract' => LocaleResolver::class,
+            ]));
         }
 
         return $resolver;
