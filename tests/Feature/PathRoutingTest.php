@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Pharaonic\Laravel\Localization\Exceptions\InvalidLocalizationConfigurationException;
 use Pharaonic\Laravel\Localization\Middleware\SetNegotiatedLocale;
 use Pharaonic\Laravel\Localization\Middleware\SetPathLocale;
+use Pharaonic\Laravel\Localization\Routing\CanonicalRedirectController;
 use Pharaonic\Laravel\Localization\Tests\Fixtures\Controllers\PageController;
 use Pharaonic\Laravel\Localization\Tests\Fixtures\Controllers\ResourceController;
 use Pharaonic\Laravel\Localization\Tests\Fixtures\Models\User;
@@ -135,6 +136,27 @@ final class PathRoutingTest extends TestCase
         $this->post('/en/contact')->assertNotFound();
         $this->post('/en/products')->assertStatus(405);
         $this->get('/en/products/abc')->assertNotFound();
+    }
+
+    /**
+     * Laravel 6 and 7 applications load routes/web.php inside a controller
+     * namespace group, which Laravel prepends to every string action.
+     */
+    public function test_it_registers_canonical_redirects_inside_a_controller_namespace_group(): void
+    {
+        Route::namespace('Pharaonic\Laravel\Localization\Tests\Fixtures\Controllers')->group(function (): void {
+            Route::localized(function (): void {
+                Route::get('/products', 'PageController')->name('products.index');
+            });
+        });
+
+        $this->get('/products')->assertOk()->assertJson(['locale' => 'en', 'route' => 'products.index']);
+        $this->get('/ar/المنتجات')->assertOk()->assertJson(['locale' => 'ar']);
+        $this->get('/en/products?page=2')->assertStatus(301)->assertRedirect('http://localhost/products?page=2');
+
+        $redirect = Route::getRoutes()->getByName('localized.redirect.products.index');
+        $this->assertNotNull($redirect);
+        $this->assertSame(CanonicalRedirectController::class, ltrim(explode('@', $redirect->getActionName())[0], '\\'));
     }
 
     public function test_it_decides_the_canonical_redirect_from_the_route_only(): void
