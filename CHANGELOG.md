@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## 6.1.0 - Unreleased
+
+### Added
+
+- English and Arabic translations of every package message: exception messages and `localization:doctor` output now follow the application locale, under the `localization` translation namespace. Publish them with the `localization-translations` (or `pharaonic-translations`) tag to `resources/lang/vendor/localization`.
+
+### Fixed
+
+- `Route::localized()` inside a controller namespace group, the default `RouteServiceProvider` of Laravel 6 applications, no longer breaks route loading: the canonical redirect's controller was prefixed with the group namespace, so every route failed with "Invalid route action".
+
+### Compatibility
+
+- `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` (`^4.3.4`, as Laravel 6 requires them) are declared, because the package uses them directly. No new package is installed.
+
 ## 6.0.0 - 2026-11-19
 
 A redesign of the package as a localization engine with two modes. 1.x applications need the steps in `UPGRADING.md`.
@@ -18,7 +32,7 @@ A redesign of the package as a localization engine with two modes. 1.x applicati
 - Explicit preference persistence in the session or an encrypted cookie with `remember()` and `forget()`.
 - `localization:doctor` command for configuration, resolvers, middleware and route-cache checks.
 - Typed exceptions: `InvalidLocalizationConfigurationException`, `UnsupportedLocaleException`, `LocalizedRouteNotFoundException`, `MissingLocalizedRouteKeyException`.
-- Pest, Pint and PHPStan (max) quality gates, CI, and the Pharaonic repository baseline.
+- PHPUnit, Pint and PHPStan (max) quality gates, CI, and the Pharaonic repository baseline.
 
 ### Changed
 
