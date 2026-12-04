@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Container\Container;
 use Pharaonic\Laravel\Localization\LocalizationManager;
+use Pharaonic\Laravel\Localization\Support\MessageTranslator;
 
 if (! function_exists('locale')) {
     /**
@@ -15,9 +16,7 @@ if (! function_exists('locale')) {
     function locale(?string $locale = null): LocalizationManager
     {
         if ($locale !== null) {
-            throw new InvalidArgumentException(
-                'locale($code) was removed after 1.x; pass the locale to the method instead, e.g. locale()->route($name, $parameters, $code).'
-            );
+            throw new InvalidArgumentException(MessageTranslator::get('locale_helper_removed'));
         }
 
         /** @var LocalizationManager */

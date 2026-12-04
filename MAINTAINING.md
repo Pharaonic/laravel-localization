@@ -16,9 +16,11 @@ Per-line differences beyond constraints: Laravel 6 and 7 have no `signed:relativ
 
 None. Locale matching and `Accept-Language` parsing are package-local (`Support\LocaleMatcher`); they are small and tied to the configuration.
 
+`ext-intl` is required for locale display names (`name()`, `nativeName()`); it replaces the bundled locale list of 1.x.
+
 ## Public API invariants
 
-Configuration keys (`pharaonic.localization.*`), publish tags, and registered Blade, Artisan, macro, and validation names are public API.
+Configuration keys (`pharaonic.localization.*`), publish tags, translation keys (`localization::messages.*`), and registered Blade, Artisan, macro, and validation names are public API.
 
 - `Route::localized()`, the `localization` middleware alias, the `localization:doctor` command and the `locale()` helper.
 - Concrete route names: the default locale keeps the application's name; other locales use `localized.{locale}.{name}`, unnamed routes `localized.{locale}.uri.{hash}`, canonical redirects `localized.redirect.{name}`. The `localization` route-action key holds `locale`, `name` and `named` and must survive `route:cache`.
@@ -33,6 +35,8 @@ Configuration keys (`pharaonic.localization.*`), publish tags, and registered Bl
 - Request state lives only on the request (`LocaleContext`, attribute `pharaonic.localization`); the manager and catalog are stateless singletons. Middleware restores the previous application locale in `terminate()`.
 - The locale middleware is inserted before `SubstituteBindings` in the router's middleware priority, at boot and again when the HTTP kernel is resolved (the kernel overwrites the router's list).
 - Nothing redirects except the explicit canonical `/{default}/...` → `/...` (GET/HEAD, 301), and nothing writes preferences except `remember()`/`forget()`.
+- Package messages (exceptions, `localization:doctor` output) go through `Support\MessageTranslator`, which reads `localization::messages.*` and falls back to the bundled English file when no translator is bound. Every key exists in `en` and `ar`.
+- The canonical redirect action is registered with a leading backslash, so an application's controller namespace group is never prepended to it.
 - From 8.x the route-cache test runs a real `route:cache` through Testbench's remote process; `testbench.yaml` registers the package provider and the fixture `RouteCacheServiceProvider` for it. It needs a Testbench release whose testbench-core provides `remote()`, above the line table's floor: ^6.42 on 8.x (core 6.46), ^7.35 on 9.x (core 7.35) and ^8.15 on 10.x (core 8.15); from 11.x the line table's Testbench floor already has it. From Testbench 7 the CLI also caches its own `_workbench` routes, which the test ignores.
 
 ## Branch notes

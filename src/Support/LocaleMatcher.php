@@ -59,7 +59,7 @@ final class LocaleMatcher
     public static function normalize(string $locale): string
     {
         if (strlen($locale) > 64 || preg_match(self::PATTERN, $locale, $parts) !== 1) {
-            throw new InvalidArgumentException(sprintf('[%s] is not a valid locale code.', mb_substr($locale, 0, 64)));
+            throw new InvalidArgumentException(MessageTranslator::get('locale_code_invalid', ['locale' => mb_substr($locale, 0, 64)]));
         }
 
         $tag = strtolower($parts['language']);
