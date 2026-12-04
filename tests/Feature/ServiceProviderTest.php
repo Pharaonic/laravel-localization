@@ -19,12 +19,32 @@ test('it merges the package configuration', function () {
         ->and(config('pharaonic.localization.resolvers.api'))->toBe(['user', 'header']);
 });
 
-test('it publishes the configuration under the standard tags', function (string $tag) {
+test('it publishes its resources under the standard tags', function (string $tag, array $expected) {
     $paths = ServiceProvider::pathsToPublish(LocalizationServiceProvider::class, $tag);
+    $actual = [];
 
-    expect(array_map('realpath', array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/localization.php')])
-        ->and(array_values($paths))->toBe([$this->app->configPath('pharaonic/localization.php')]);
-})->with(['pharaonic', 'laravel-localization', 'pharaonic-config', 'localization-config']);
+    foreach ($paths as $from => $to) {
+        $actual[(string) realpath($from)] = str_replace('\\', '/', $to);
+    }
+
+    $wanted = [];
+
+    foreach ($expected as $from => $to) {
+        $wanted[(string) realpath(__DIR__.'/../../'.$from)] = str_replace('\\', '/', $this->app->basePath($to));
+    }
+
+    ksort($actual);
+    ksort($wanted);
+
+    expect($actual)->toBe($wanted);
+})->with([
+    'pharaonic' => ['pharaonic', ['config/localization.php' => 'config/pharaonic/localization.php', 'resources/lang' => 'resources/lang/vendor/localization']],
+    'laravel-localization' => ['laravel-localization', ['config/localization.php' => 'config/pharaonic/localization.php', 'resources/lang' => 'resources/lang/vendor/localization']],
+    'pharaonic-config' => ['pharaonic-config', ['config/localization.php' => 'config/pharaonic/localization.php']],
+    'localization-config' => ['localization-config', ['config/localization.php' => 'config/pharaonic/localization.php']],
+    'pharaonic-translations' => ['pharaonic-translations', ['resources/lang' => 'resources/lang/vendor/localization']],
+    'localization-translations' => ['localization-translations', ['resources/lang' => 'resources/lang/vendor/localization']],
+]);
 
 test('it registers the localization middleware alias the macro and the helper', function () {
     expect(app('router')->getMiddleware()['localization'])->toBe(SetNegotiatedLocale::class)

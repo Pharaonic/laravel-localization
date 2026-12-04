@@ -15,6 +15,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
+use Pharaonic\Laravel\Localization\Contexts\LocaleContext;
 use Pharaonic\Laravel\Localization\Contracts\HasLocalizedRouteKey;
 use Pharaonic\Laravel\Localization\Exceptions\LocalizedRouteNotFoundException;
 use Pharaonic\Laravel\Localization\Exceptions\MissingLocalizedRouteKeyException;
@@ -23,8 +24,8 @@ use Pharaonic\Laravel\Localization\Middleware\SetPathLocale;
 use Pharaonic\Laravel\Localization\Resolvers\ResolverPipeline;
 use Pharaonic\Laravel\Localization\Routing\LocalizedRouteRegistrar;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
-use Pharaonic\Laravel\Localization\Support\LocaleContext;
 use Pharaonic\Laravel\Localization\Support\LocaleMatcher;
+use Pharaonic\Laravel\Localization\Support\MessageTranslator;
 use RuntimeException;
 
 /**
@@ -296,7 +297,7 @@ final class LocalizationManager
         match ($store) {
             'session' => $this->session()->put($this->catalog->sessionKey(), $locale),
             'cookie' => $this->queueCookie($locale),
-            default => throw new InvalidArgumentException(sprintf('Unknown preference store [%s]; use session or cookie.', $store)),
+            default => throw new InvalidArgumentException(MessageTranslator::get('store_unknown', ['store' => $store])),
         };
     }
 
@@ -314,7 +315,7 @@ final class LocalizationManager
         match ($store) {
             'session' => $this->session()->forget($this->catalog->sessionKey()),
             'cookie' => $this->cookies()->queue($this->cookies()->forget($cookie['key'])),
-            default => throw new InvalidArgumentException(sprintf('Unknown preference store [%s]; use session or cookie.', $store)),
+            default => throw new InvalidArgumentException(MessageTranslator::get('store_unknown', ['store' => $store])),
         };
     }
 
@@ -405,21 +406,22 @@ final class LocalizationManager
         $route = $this->namedRoute($name);
 
         if (! $route instanceof Route) {
-            throw new LocalizedRouteNotFoundException(sprintf('Route [%s] not defined.', $name));
+            throw new LocalizedRouteNotFoundException(MessageTranslator::get('route_not_defined', ['route' => $name]));
         }
 
         $data = $route->getAction('localization');
 
         if (! is_array($data) || ! is_string($data['name'] ?? null)) {
-            throw new LocalizedRouteNotFoundException(sprintf('Route [%s] is not registered inside Route::localized().', $name));
+            throw new LocalizedRouteNotFoundException(MessageTranslator::get('route_not_localized', ['route' => $name]));
         }
 
         $concrete = LocalizedRouteRegistrar::nameFor($data['name'], $locale, (bool) ($data['named'] ?? false), $this->catalog->default());
 
         if ($this->namedRoute($concrete) === null) {
-            throw new LocalizedRouteNotFoundException(sprintf(
-                'Route [%s] has no [%s] variant; clear the route cache after changing the supported locales.', $name, $locale
-            ));
+            throw new LocalizedRouteNotFoundException(MessageTranslator::get('route_variant_missing', [
+                'route' => $name,
+                'locale' => $locale,
+            ]));
         }
 
         return $concrete;
@@ -439,9 +441,11 @@ final class LocalizationManager
                 $routeKey = $value->getLocalizedRouteKey($locale);
 
                 if ($routeKey === null || $routeKey === '') {
-                    throw new MissingLocalizedRouteKeyException(sprintf(
-                        'Route parameter [%s] (%s) has no route key in [%s].', $key, $value::class, $locale
-                    ));
+                    throw new MissingLocalizedRouteKeyException(MessageTranslator::get('route_key_missing', [
+                        'parameter' => (string) $key,
+                        'class' => $value::class,
+                        'locale' => $locale,
+                    ]));
                 }
 
                 $parameters[$key] = $routeKey;
@@ -483,7 +487,7 @@ final class LocalizationManager
         $request = $this->request();
 
         if (! $request->hasSession() || ! $request->session()->isStarted()) {
-            throw new RuntimeException('Remembering a locale in the session needs a started session; add the StartSession middleware (the web group has it) to this route.');
+            throw new RuntimeException(MessageTranslator::get('session_not_started'));
         }
 
         return $request->session();
