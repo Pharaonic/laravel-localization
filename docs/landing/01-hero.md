@@ -9,6 +9,8 @@ badges:
     color: purple
   - label: "{package.downloadsShort}+ downloads"
     color: blue
+  - label: AI Ready · Laravel Boost
+    color: violet
 eyebrow: "{package.name}"
 title: Every language
 highlight: at its own URL
@@ -27,4 +29,4 @@ labels:
   copied: Copied!
 ---
 
-{package.name} registers your routes once per language as real, cacheable Laravel routes, with translated paths and localized slugs, and negotiates the language of API responses from the user, session, cookie or Accept-Language header, without hidden redirects or shared state.
+{package.name} registers your routes once per language as real, cacheable Laravel routes, with translated paths and localized slugs, and negotiates the language of API responses from the user, session, cookie or Accept-Language header, without hidden redirects or shared state. It is AI ready: `php artisan boost:install` teaches your coding agent the whole package through Laravel Boost.
