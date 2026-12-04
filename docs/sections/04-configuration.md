@@ -88,3 +88,13 @@ locale()->metadata('ar');
 ```
 
 Values must be plain data (strings, numbers, booleans, arrays) so `config:cache` can store them. A locale code may appear only once in `locales`, in any spelling.
+
+### Package Messages
+
+Exception messages and `localization:doctor` output are translated with Laravel's translator in the current locale, under the `localization` namespace. The package ships English and Arabic. Publish the files to change the wording or add a language:
+
+```bash title="Terminal" no-line-numbers
+php artisan vendor:publish --tag=localization-translations
+```
+
+They are copied to `lang/vendor/localization/{locale}/messages.php` (Laravel's `lang_path()`); your copies override the package's lines key by key.

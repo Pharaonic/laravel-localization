@@ -8,7 +8,7 @@ use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Pharaonic\Laravel\Localization\Support\LocaleContext;
+use Pharaonic\Laravel\Localization\Contexts\LocaleContext;
 use Pharaonic\Laravel\Localization\Support\LocaleMatcher;
 use Symfony\Component\HttpFoundation\Response;
 
