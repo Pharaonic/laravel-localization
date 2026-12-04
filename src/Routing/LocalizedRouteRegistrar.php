@@ -12,6 +12,7 @@ use Illuminate\Routing\Router;
 use Pharaonic\Laravel\Localization\Exceptions\InvalidLocalizationConfigurationException;
 use Pharaonic\Laravel\Localization\Middleware\SetPathLocale;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
+use Pharaonic\Laravel\Localization\Support\MessageTranslator;
 
 /**
  * Expands Route::localized() into one static route per supported locale.
@@ -52,12 +53,12 @@ final class LocalizedRouteRegistrar
         $collection = $this->router->getRoutes();
 
         if (! $collection instanceof RouteCollection) {
-            throw new InvalidLocalizationConfigurationException('Route::localized() cannot register routes while the route cache is loaded.');
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('routes_cached'));
         }
 
         foreach ($this->router->getGroupStack() as $group) {
             if (is_array($group) && in_array(SetPathLocale::class, (array) ($group['middleware'] ?? []), true)) {
-                throw new InvalidLocalizationConfigurationException('Route::localized() cannot be nested inside another Route::localized().');
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('routes_nested'));
             }
         }
 
@@ -115,15 +116,16 @@ final class LocalizedRouteRegistrar
         $rest = $base === '' ? $uri : ($uri === $base ? '' : (str_starts_with($uri, $base.'/') ? substr($uri, strlen($base) + 1) : null));
 
         if ($rest === null) {
-            throw new InvalidLocalizationConfigurationException(sprintf('Localized route [%s] is outside its locale prefix [%s].', $uri, $base));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('route_outside_prefix', ['uri' => $uri, 'prefix' => $base]));
         }
 
         $name = $route->getName();
 
         if ($name !== null && str_starts_with($name, self::NAME_PREFIX)) {
-            throw new InvalidLocalizationConfigurationException(sprintf(
-                'Route name [%s] uses the reserved "%s" prefix.', $name, self::NAME_PREFIX
-            ));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('route_name_reserved', [
+                'route' => $name,
+                'prefix' => self::NAME_PREFIX,
+            ]));
         }
 
         $named = $name !== null && $name !== '';
@@ -173,11 +175,10 @@ final class LocalizedRouteRegistrar
         foreach ($this->loader->load($locale, 'routes') as $segment => $translation) {
             if (! is_string($segment) || ! is_string($translation)
                 || preg_match('#^[^/{}?\#%\s]+$#u', $translation) !== 1) {
-                throw new InvalidLocalizationConfigurationException(sprintf(
-                    'Route translations for [%s] (routes.php) must map URI segments to non-empty segments without "/", "{", "}", "?", "#", "%%" or spaces; got [%s].',
-                    $locale,
-                    (string) $segment,
-                ));
+                throw new InvalidLocalizationConfigurationException(MessageTranslator::get('route_translations_invalid', [
+                    'locale' => $locale,
+                    'segment' => (string) $segment,
+                ]));
             }
 
             $translations[$segment] = $translation;
@@ -207,8 +208,10 @@ final class LocalizedRouteRegistrar
                 $rest = $outer === '' ? $uri : ($uri === $outer ? '' : substr($uri, strlen($outer) + 1));
                 $data = $target->action['localization'];
 
+                // The leading backslash keeps a surrounding controller namespace
+                // group (Laravel 6 and 7 skeletons) from being prepended.
                 $redirect = $this->router->get($rest === '' ? '/' : $rest, [
-                    'uses' => CanonicalRedirectController::class,
+                    'uses' => '\\'.CanonicalRedirectController::class,
                     'controller' => CanonicalRedirectController::class,
                     'as' => self::REDIRECT_PREFIX.(is_array($data) && is_string($data['name'] ?? null) ? $data['name'] : ''),
                     'localization' => $data,
@@ -231,19 +234,16 @@ final class LocalizedRouteRegistrar
         $name = $route->getName();
 
         if ($name !== null && $collection->getByName($name) !== null) {
-            throw new InvalidLocalizationConfigurationException(sprintf(
-                'Localized route name [%s] is already registered.', $name
-            ));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('route_name_taken', ['route' => $name]));
         }
 
         if (($existing = $this->conflict($collection, $route)) !== null) {
-            throw new InvalidLocalizationConfigurationException(sprintf(
-                'Localized route [%s %s] (%s) collides with the already registered route [%s].',
-                self::methods($route),
-                $route->uri(),
-                $redirectBase !== null ? 'canonical redirect' : (string) $name,
-                $existing->getName() ?? $existing->uri(),
-            ));
+            throw new InvalidLocalizationConfigurationException(MessageTranslator::get('route_collision', [
+                'methods' => self::methods($route),
+                'uri' => $route->uri(),
+                'route' => $redirectBase !== null ? MessageTranslator::get('canonical_redirect') : (string) $name,
+                'existing' => $existing->getName() ?? $existing->uri(),
+            ]));
         }
 
         $collection->add($route);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Localization\Support;
+namespace Pharaonic\Laravel\Localization\Contexts;
 
 use Illuminate\Http\Request;
 

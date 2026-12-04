@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## 11.1.0 - Unreleased
+
+### Added
+
+- English and Arabic translations of every package message: exception messages and `localization:doctor` output now follow the application locale, under the `localization` translation namespace. Publish them with the `localization-translations` (or `pharaonic-translations`) tag to `lang/vendor/localization`.
+
+### Fixed
+
+- `Route::localized()` inside a controller namespace group, for example an application `RouteServiceProvider` that keeps the controller `$namespace` of the Laravel 6 and 7 skeletons, no longer breaks route loading: the canonical redirect's controller was prefixed with the group namespace, so every route failed with "Invalid route action".
+
+### Compatibility
+
+- `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` (`^7.0`, as Laravel 11 requires them) are declared, because the package uses them directly. No new package is installed.
+
 ## 11.0.0 - 2026-11-19
 
 ### Compatibility
