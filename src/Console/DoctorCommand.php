@@ -13,6 +13,7 @@ use Pharaonic\Laravel\Localization\Exceptions\InvalidLocalizationConfigurationEx
 use Pharaonic\Laravel\Localization\Middleware\SetNegotiatedLocale;
 use Pharaonic\Laravel\Localization\Routing\LocalizedRouteRegistrar;
 use Pharaonic\Laravel\Localization\Support\LocaleCatalog;
+use Pharaonic\Laravel\Localization\Support\MessageTranslator;
 use Throwable;
 
 /**
@@ -31,6 +32,13 @@ final class DoctorCommand extends Command
 
     private int $warnings = 0;
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->setDescription(MessageTranslator::get('doctor.description'));
+    }
+
     public function handle(Repository $config, Router $router): int
     {
         $this->errors = 0;
@@ -44,7 +52,7 @@ final class DoctorCommand extends Command
             return $this->summary();
         }
 
-        $this->reportOk(sprintf('Default locale [%s] (app.locale), supported: %s.', $catalog->default(), implode(', ', $catalog->supported())));
+        $this->reportOk(MessageTranslator::get('doctor.default', ['locale' => $catalog->default(), 'supported' => implode(', ', $catalog->supported())]));
 
         // The HTTP kernel gives the router its middleware groups; artisan does not build it.
         if ($this->laravel->bound('Illuminate\Contracts\Http\Kernel')) {
@@ -52,7 +60,7 @@ final class DoctorCommand extends Command
         }
 
         if (! self::cacheable($config->get('pharaonic.localization'))) {
-            $this->reportError('pharaonic.localization holds objects or closures, so config:cache cannot store it.');
+            $this->reportError(MessageTranslator::get('doctor.not_cacheable'));
         }
 
         $this->checkResolvers($catalog);
@@ -73,24 +81,24 @@ final class DoctorCommand extends Command
                 try {
                     $instance = $this->laravel->make($resolver);
                 } catch (Throwable $exception) {
-                    $this->reportError(sprintf('Resolver [%s] of profile [%s] cannot be built: %s', $resolver, $profile, $exception->getMessage()));
+                    $this->reportError(MessageTranslator::get('doctor.resolver_unbuildable', ['resolver' => $resolver, 'profile' => $profile, 'error' => $exception->getMessage()]));
 
                     continue;
                 }
 
                 if (! $instance instanceof LocaleResolver) {
-                    $this->reportError(sprintf('Resolver [%s] of profile [%s] does not implement %s.', $resolver, $profile, LocaleResolver::class));
+                    $this->reportError(MessageTranslator::get('doctor.resolver_invalid', ['resolver' => $resolver, 'profile' => $profile, 'contract' => LocaleResolver::class]));
                 }
             }
         }
 
-        $this->reportOk(sprintf('Resolver profiles: %s.', implode(', ', array_keys($catalog->profiles())) ?: 'none'));
+        $this->reportOk(MessageTranslator::get('doctor.profiles', ['profiles' => implode(', ', array_keys($catalog->profiles())) ?: MessageTranslator::get('none')]));
     }
 
     private function checkMiddleware(Router $router): void
     {
         if (($router->getMiddleware()['localization'] ?? null) !== SetNegotiatedLocale::class) {
-            $this->reportWarning('The "localization" middleware alias points elsewhere; negotiated routes need '.SetNegotiatedLocale::class.'.');
+            $this->reportWarning(MessageTranslator::get('doctor.alias_overridden', ['middleware' => SetNegotiatedLocale::class]));
         }
     }
 
@@ -114,7 +122,7 @@ final class DoctorCommand extends Command
                 $concrete = LocalizedRouteRegistrar::nameFor($data['name'], $data['locale'], (bool) ($data['named'] ?? false), $catalog->default());
 
                 if ($routes->getByName($concrete) !== $route) {
-                    $this->reportError(sprintf('Route name [%s] resolves to another route; rename the duplicate.', $concrete));
+                    $this->reportError(MessageTranslator::get('doctor.name_conflict', ['route' => $concrete]));
                 }
             }
 
@@ -126,14 +134,15 @@ final class DoctorCommand extends Command
             $unknown = array_diff(array_keys($locales), $catalog->supported());
 
             if ($missing !== [] || $unknown !== []) {
-                $this->reportError(sprintf(
-                    'Localized route [%s] does not match the supported locales (missing: %s; unknown: %s); run route:clear or route:cache again.',
-                    $name, implode(', ', $missing) ?: 'none', implode(', ', $unknown) ?: 'none'
-                ));
+                $this->reportError(MessageTranslator::get('doctor.locales_mismatch', [
+                    'route' => (string) $name,
+                    'missing' => implode(', ', $missing) ?: MessageTranslator::get('none'),
+                    'unknown' => implode(', ', $unknown) ?: MessageTranslator::get('none'),
+                ]));
             }
         }
 
-        $this->reportOk(sprintf('%d localized routes (%d logical) checked.', $localized, count($variants)));
+        $this->reportOk(MessageTranslator::get('doctor.routes_checked', ['count' => $localized, 'logical' => count($variants)]));
     }
 
     private function checkNegotiatedRoute(LocaleCatalog $catalog, Router $router, Route $route): void
@@ -150,17 +159,17 @@ final class DoctorCommand extends Command
             try {
                 $resolvers = $catalog->profile($profile);
             } catch (InvalidLocalizationConfigurationException $exception) {
-                $this->reportError(sprintf('Route [%s]: %s', $route->uri(), $exception->getMessage()));
+                $this->reportError(MessageTranslator::get('doctor.route_error', ['uri' => $route->uri(), 'error' => $exception->getMessage()]));
 
                 return;
             }
 
             if (in_array('session', $resolvers, true) && ! self::has($middleware, 'Illuminate\Session\Middleware\StartSession')) {
-                $this->reportWarning(sprintf('Route [%s] uses the session resolver without StartSession; it will never match.', $route->uri()));
+                $this->reportWarning(MessageTranslator::get('doctor.session_without_middleware', ['uri' => $route->uri()]));
             }
 
             if (in_array('cookie', $resolvers, true) && ! self::has($middleware, 'Illuminate\Cookie\Middleware\EncryptCookies')) {
-                $this->reportWarning(sprintf('Route [%s] reads the locale cookie without EncryptCookies; it reads the raw value.', $route->uri()));
+                $this->reportWarning(MessageTranslator::get('doctor.cookie_without_middleware', ['uri' => $route->uri()]));
             }
         }
     }
@@ -214,7 +223,7 @@ final class DoctorCommand extends Command
     private function summary(): int
     {
         $this->line('');
-        $this->line(sprintf('%d error(s), %d warning(s).', $this->errors, $this->warnings));
+        $this->line(MessageTranslator::get('doctor.summary', ['errors' => $this->errors, 'warnings' => $this->warnings]));
 
         return $this->errors > 0 ? 1 : 0;
     }

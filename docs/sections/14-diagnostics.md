@@ -28,4 +28,4 @@ php artisan localization:doctor
 | `session` resolver without `StartSession`, `cookie` resolver without `EncryptCookies` | warning |
 | The `localization` alias pointing to another middleware | warning |
 
-The command reads configuration and routes only. It never reads requests, sessions, cookies or users, so it can't print their data.
+Its messages follow the application locale (English and Arabic are included; see [Package Messages](#configuration)). The command reads configuration and routes only. It never reads requests, sessions, cookies or users, so it can't print their data.
