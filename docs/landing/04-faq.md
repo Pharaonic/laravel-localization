@@ -30,6 +30,10 @@ No. A language in the URL always wins, and the unprefixed URL is always the defa
 
 Not as a built-in mode. Use Laravel's `Route::domain()` groups, and a custom resolver when the domain decides the language.
 
+## Is {package.name} AI ready?
+
+Yes. It ships a Laravel Boost guideline and a `localization-development` skill. Run `php artisan boost:install` in an application that uses Laravel Boost, and your coding agent (Claude Code, Cursor, Codex, Copilot…) learns the package's localized routes, URLs and resolver profiles.
+
 ## Is {package.name} free to use?
 
 Yes. {package.name} is open source under the {package.license} license, so you can use it in personal and commercial projects.
