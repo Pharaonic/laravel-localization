@@ -20,7 +20,8 @@
   - [Methods & Classes](#api-reference)
 - Examples
   - [Use Cases](#examples)
-  - [Upgrading from 1.x](#upgrading)
   - [Troubleshooting](#troubleshooting)
 - Community
   - [Contributors](#contributors)
+- Upgrades
+  - [Upgrade Guide](#upgrade-guide)

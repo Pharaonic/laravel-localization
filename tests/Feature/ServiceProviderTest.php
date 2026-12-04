@@ -28,21 +28,46 @@ final class ServiceProviderTest extends TestCase
 
     /**
      * @dataProvider publishTags
+     *
+     * @param  array<string, string>  $expected  package file => published path, relative to the package and the application
      */
-    public function test_it_publishes_the_configuration_under_the_standard_tags(string $tag): void
+    public function test_it_publishes_its_resources_under_the_standard_tags(string $tag, array $expected): void
     {
         $paths = ServiceProvider::pathsToPublish(LocalizationServiceProvider::class, $tag);
+        $actual = [];
 
-        $this->assertSame([realpath(__DIR__.'/../../config/localization.php')], array_map('realpath', array_keys($paths)));
-        $this->assertSame([$this->app->configPath('pharaonic/localization.php')], array_values($paths));
+        foreach ($paths as $from => $to) {
+            $actual[(string) realpath($from)] = str_replace('\\', '/', $to);
+        }
+
+        $wanted = [];
+
+        foreach ($expected as $from => $to) {
+            $wanted[(string) realpath(__DIR__.'/../../'.$from)] = str_replace('\\', '/', $this->app->basePath($to));
+        }
+
+        ksort($actual);
+        ksort($wanted);
+
+        $this->assertSame($wanted, $actual);
     }
 
     /**
-     * @return list<array{string}>
+     * @return array<string, array{string, array<string, string>}>
      */
     public static function publishTags(): array
     {
-        return [['pharaonic'], ['laravel-localization'], ['pharaonic-config'], ['localization-config']];
+        $config = ['config/localization.php' => 'config/pharaonic/localization.php'];
+        $translations = ['resources/lang' => 'resources/lang/vendor/localization'];
+
+        return [
+            'pharaonic' => ['pharaonic', $config + $translations],
+            'laravel-localization' => ['laravel-localization', $config + $translations],
+            'pharaonic-config' => ['pharaonic-config', $config],
+            'localization-config' => ['localization-config', $config],
+            'pharaonic-translations' => ['pharaonic-translations', $translations],
+            'localization-translations' => ['localization-translations', $translations],
+        ];
     }
 
     public function test_it_registers_the_localization_middleware_alias_the_macro_and_the_helper(): void
