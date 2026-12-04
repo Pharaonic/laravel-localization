@@ -1,8 +1,14 @@
-## Upgrading from 1.x
+## Upgrade Guide
+
+### Within 10.x
+
+No steps are needed. 10.1 translates the package's own messages (exceptions and `localization:doctor` output) into English and Arabic; the exception classes are unchanged. Publish the files with `--tag=localization-translations` to change the wording.
+
+### From 1.x to 10.0
 
 10.0 is a redesign. Plan the upgrade route by route; `UPGRADING.md` in the repository has the full checklist.
 
-### What changed
+#### What changed
 
 | 1.x | 10.x |
 | --- | --- |
@@ -22,7 +28,7 @@
 | `URL::LocalizedSignedRoute()` | `locale()->signedRoute()` (the macros remain, deprecated) |
 | `getName()`, `getNativeName()`, `getDirection()`, `isSupportedLocale()` | `name()`, `nativeName()`, `direction()`, `isSupported()` (old names deprecated) |
 
-### Steps
+#### Steps
 
 1. Delete `config/Pharaonic/localization.php`, publish the new file, and copy your `supported` list. Make sure `app.locale` is in it.
 2. Keep your `Route::localized()` groups. Replace closure actions with controllers if you cache routes.
