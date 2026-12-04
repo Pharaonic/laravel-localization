@@ -9,4 +9,4 @@ buttons:
     icon: arrow-right
 ---
 
-Read the full documentation for installation, configuration, path routing, translated routes, localized slugs, negotiated locales, custom resolvers, preferences, signed URLs, hreflang, diagnostics and upgrading from 1.x.
+Read the full documentation for installation, configuration, path routing, translated routes, localized slugs, negotiated locales, custom resolvers, preferences, signed URLs, hreflang, diagnostics, Laravel Boost and upgrading from 1.x.
