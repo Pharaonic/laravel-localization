@@ -23,4 +23,7 @@ items:
   - icon: shield-check
     title: Predictable
     text: No hidden redirects, no automatic writes, and nothing carried between requests.
+  - icon: bot
+    title: AI Ready
+    text: "Ships a Laravel Boost guideline, installed by `php artisan boost:install`, so Claude Code, Cursor, Codex or Copilot know the package; the `localization-development` skill is a Boost 2 addition."
 ---

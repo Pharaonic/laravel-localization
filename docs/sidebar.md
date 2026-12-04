@@ -16,6 +16,7 @@
 - Advanced
   - [Signed URLs](#signed-urls)
   - [Diagnostics](#diagnostics)
+  - [AI Ready](#ai-ready)
 - API Reference
   - [Methods & Classes](#api-reference)
 - Examples

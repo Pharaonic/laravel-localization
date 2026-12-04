@@ -38,6 +38,7 @@ Configuration keys (`pharaonic.localization.*`), publish tags, translation keys 
 - Package messages (exceptions, `localization:doctor` output) go through `Support\MessageTranslator`, which reads `localization::messages.*` and falls back to the bundled English file when no translator is bound. Every key exists in `en` and `ar`.
 - The canonical redirect action is registered with a leading backslash, so an application's controller namespace group is never prepended to it.
 - From 8.x the route-cache test runs a real `route:cache` through Testbench's remote process; `testbench.yaml` registers the package provider and the fixture `RouteCacheServiceProvider` for it. It needs a Testbench release whose testbench-core provides `remote()`, above the line table's floor: ^6.42 on 8.x (core 6.46), ^7.35 on 9.x (core 7.35) and ^8.15 on 10.x (core 8.15). From Testbench 7 the CLI also caches its own `_workbench` routes, which the test ignores.
+- From `10.x` on, the package ships Laravel Boost resources: `resources/boost/guidelines/core.blade.php` and `resources/boost/skills/localization-development/SKILL.md`, checked by `tests/Unit/BoostResourcesTest.php`, which also renders the guideline through Blade: keep every snippet inside `@verbatim`. They describe only public API, stay the same on every line from `10.x` except the guideline's note on which Boost installs the skill, and change with the API. The lines below `10.x` have none, because Boost needs Laravel 10.
 
 ## Branch notes
 
