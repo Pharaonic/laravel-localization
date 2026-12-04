@@ -19,13 +19,13 @@ breadcrumbs:
 card:
   topic: localization
   icon: translate
-  tags: localization locale multilingual i18n localized-routes translated-urls accept-language hreflang language-switcher
+  tags: localization locale multilingual i18n localized-routes translated-urls accept-language hreflang language-switcher ai-ready laravel-boost
   description: Localized routing for Laravel. Static, cacheable locale-prefixed URLs for websites, and an ordered resolver pipeline (user, session, cookie, Accept-Language) for APIs.
 
 seo:
   title: "{package.fullName} - Localized Routes and Locale Negotiation"
   description: "{package.name} is a Laravel package for localized, translated and cacheable URLs, Accept-Language negotiation for APIs, language switchers and hreflang links. {package.downloadsShort}+ downloads, {package.license} licensed."
-  keywords: laravel localization, localized routes, laravel multilingual, translated urls, accept-language, laravel locale, hreflang, language switcher
+  keywords: laravel localization, localized routes, laravel multilingual, translated urls, accept-language, laravel locale, hreflang, language switcher, laravel boost, ai ready
   author: Pharaonic
   images:
     - "{package.cover}"
